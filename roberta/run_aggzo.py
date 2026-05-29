@@ -75,11 +75,11 @@ class ModelArguments:
         metadata={'help': 'use LoRA for finetuning'}
     )
     lora_alpha: int = field(
-        default=None,
+        default=16,
         metadata={'help': 'initialization scale for one of the low rank matrices in lora'}
     )
     lora_r: int = field(
-        default=None,
+        default=8,
         metadata={'help': 'inner rank for lora matrices'}
     )
 
@@ -254,6 +254,15 @@ class DynamicDataTrainingArguments(DataTrainingArguments):
 
 @dataclass
 class DynamicTrainingArguments(TrainingArguments):
+    @property
+    def device(self) -> torch.device:
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        elif torch.backends.mps.is_available():
+            return torch.device("mps")
+        else:
+            return torch.device("cpu")
+        
     evaluate_during_training: bool = field(
         default=False,
         metadata={"help": "Whether to run evaluation during training or at the."}
@@ -491,6 +500,21 @@ class DynamicTrainingArguments(TrainingArguments):
     sampler_seed: int = field(
         default=None,
         metadata={"help": "Seed for the UniformWithReplacementSampler to ensure reproducible batch sampling across runs. When not set, falls back to data_seed or args.seed."}
+    )
+
+    #LOZO
+    lozo: bool = field(
+        default=True,
+        metadata={
+            "help": 'whether to use LOZO in training'}
+    )
+    lozo_rank: int = field(
+        default=2,
+        metadata={"help": "Rank for LOZO low-rank approximation"}
+    )
+    lozo_step_interval: int = field(
+        default=50,
+        metadata={"help": "Number of steps between LOZO v updates"}
     )
 
 @dataclass

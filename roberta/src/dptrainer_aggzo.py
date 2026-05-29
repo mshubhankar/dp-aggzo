@@ -298,7 +298,29 @@ class Trainer(LinearHeadTrainer):
             param.data = param.data + (scaling_factor * self.args.zero_order_eps) * z 
             del z
         return model, random_vector
-
+    
+    #LOZO perturbation
+    def lozo_efficient_perturb_parameters(
+        self, model: nn.Module, random_seed: int, scaling_factor=1
+    ):
+        scalar = scaling_factor * self.args.zero_order_eps   
+        torch.manual_seed(random_seed)
+        for name, param in self.named_parameters_to_optim:
+            if param.data.ndim >= 2:
+                if self.state.global_step % self.args.lozo_step_interval == 0:
+                    v = torch.randn(param.data.size(1), self.args.lozo_rank, device=param.data.device, dtype=param.data.dtype)
+                    self.v[name] = v
+                else:
+                    v = self.v[name]
+                u = torch.randn(param.data.size(0), self.args.lozo_rank, device=param.data.device, dtype=param.data.dtype)
+                param.data = param.data + scalar * (u @ v.t())
+                del u
+            else:
+                z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                param.data = param.data + scalar * z 
+                del z
+        return model
+    
     def get_num_samples(self):
         if self.args.zero_order_sample_scheduler is None:
             noise_sample_time = 1
@@ -553,6 +575,9 @@ class Trainer(LinearHeadTrainer):
         model.zero_grad()
         metrics = None
 
+        #set up LOZO parameters:
+        self.v = {}
+        
         # set up dp parameters:
         if self.args.dpzero:
             if self.args.dp_epsilon > 0:
@@ -643,18 +668,30 @@ class Trainer(LinearHeadTrainer):
                         # print("DPZero multi-d: ", multi_d_idx)
                         random_seed = all_random_seeds[multi_d_idx]
                         with torch.no_grad():
-                            model = self.efficient_perturb_parameters(
+                            if self.args.lozo:
+                                model = self.lozo_efficient_perturb_parameters(
                                 model, random_seed)
-                            loss1 = self.zo_forward(model, inputs)
-                            model = self.efficient_perturb_parameters(
-                                model, random_seed, scaling_factor=-2)
-                            loss2 = self.zo_forward(model, inputs)
+                                loss1 = self.zo_forward(model, inputs)
+                                model = self.lozo_efficient_perturb_parameters(
+                                    model, random_seed, scaling_factor=-2)
+                                loss2 = self.zo_forward(model, inputs)
+                            else:
+                                model = self.efficient_perturb_parameters(
+                                    model, random_seed)
+                                loss1 = self.zo_forward(model, inputs)
+                                model = self.efficient_perturb_parameters(
+                                    model, random_seed, scaling_factor=-2)
+                                loss2 = self.zo_forward(model, inputs)
                         
                         projected_grad = (loss1 - loss2) / (
                             2 * self.args.zero_order_eps
                         )
                         grads.append(projected_grad)
-                        model = self.efficient_perturb_parameters(model, random_seed)
+                        
+                        if self.args.lozo:
+                            model = self.lozo_efficient_perturb_parameters(model, random_seed)
+                        else:
+                            model = self.efficient_perturb_parameters(model, random_seed)
                     # Stack 
                     stacked_grads = torch.stack(grads, dim=0) / self.args.n
                     
@@ -686,10 +723,22 @@ class Trainer(LinearHeadTrainer):
                         random_seed = all_random_seeds[j]
                         scalar = self.args.learning_rate * noisy_mean_grad[j]
                         torch.manual_seed(random_seed)
-                        for name, param in self.named_parameters_to_optim:
-                            z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
-                            param.data = param.data - scalar * z
-                            del z
+                        if self.args.lozo:
+                            for name, param in self.named_parameters_to_optim:
+                                if param.data.ndim >= 2:
+                                    v = self.v[name]
+                                    u = torch.randn(param.data.size(0), self.args.lozo_rank, device=param.data.device, dtype=param.data.dtype)
+                                    param.data = param.data - scalar * (u @ v.t())
+                                    del u
+                                else:
+                                    z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                                    param.data = param.data - scalar * z
+                                    del z
+                        else:
+                            for name, param in self.named_parameters_to_optim:
+                                z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                                param.data = param.data - scalar * z
+                                del z
                     
                     del clipped_grads
                     del noisy_mean_grad

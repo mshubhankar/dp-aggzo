@@ -47,6 +47,45 @@ ROBERTA_PRETRAINED_MODEL_ARCHIVE_LIST = [
 ]
 
 from transformers import BertConfig
+
+# Try to import LoRA utilities from opt/src/lora.py if available, otherwise
+# provide a minimal local fallback implementing `Linear` compatible with
+# the code below which expects `lora.Linear(...)`.
+try:
+    # prefer the existing implementation in the repo when available
+    from opt.src import lora  # type: ignore
+except Exception:
+    class _LoRALinear(nn.Linear):
+        def __init__(self, in_features, out_features, r=0, lora_alpha=1, lora_dropout=0., fan_in_fan_out=False, merge_weights=False, **kwargs):
+            super().__init__(in_features, out_features, **kwargs)
+            self.r = r
+            self.lora_alpha = lora_alpha
+            self.lora_dropout = nn.Dropout(lora_dropout) if lora_dropout > 0. else (lambda x: x)
+            self.scaling = (lora_alpha / r) if r > 0 else 1.0
+            if r > 0:
+                self.lora_A = nn.Parameter(self.weight.new_zeros((r, in_features)))
+                self.lora_B = nn.Parameter(self.weight.new_zeros((out_features, r)))
+                # freeze base weight by default to match common LoRA usage
+                self.weight.requires_grad = False
+
+        def reset_parameters(self):
+            nn.Linear.reset_parameters(self)
+            if hasattr(self, 'lora_A'):
+                nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+                nn.init.zeros_(self.lora_B)
+
+        def forward(self, x: torch.Tensor):
+            result = nn.functional.linear(x, self.weight, bias=self.bias)
+            if getattr(self, 'r', 0) > 0:
+                result = result + (self.lora_dropout(x) @ self.lora_A.transpose(0, 1) @ self.lora_B.transpose(0, 1)) * self.scaling
+            return result
+
+    class _LocalLoRA:
+        Linear = _LoRALinear
+
+    lora = _LocalLoRA()
+
+
 class RobertaConfig(BertConfig):
     r"""
     This is the configuration class to store the configuration of a :class:`~transformers.RobertaModel` or a
