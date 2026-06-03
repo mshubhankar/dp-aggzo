@@ -504,7 +504,7 @@ class DynamicTrainingArguments(TrainingArguments):
 
     #LOZO
     lozo: bool = field(
-        default=True,
+        default=False,
         metadata={
             "help": 'whether to use LOZO in training'}
     )
@@ -516,6 +516,23 @@ class DynamicTrainingArguments(TrainingArguments):
         default=50,
         metadata={"help": "Number of steps between LOZO v updates"}
     )
+
+    mezo_lora: bool = field(
+        default=False,
+        metadata={"help": 'whether to activate the MeZO-LoRA variant (only LoRA compatible modules will be optimized)'}
+    )
+
+    #ROZO
+    rozo: bool = field(
+        default=True,
+        metadata={
+            "help": 'whether to use ROZO in training'}
+    )
+    rozo_rank: int = field(
+        default=2,
+        metadata={"help": "Rank for ROZO low-rank approximation"}
+    )
+    
 
 @dataclass
 class MyDataCollatorWithPadding:

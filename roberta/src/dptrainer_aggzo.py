@@ -321,6 +321,32 @@ class Trainer(LinearHeadTrainer):
                 del z
         return model
     
+    #ROZO perturbation
+    def rozo_efficient_perturb_parameters(
+        self, model: nn.Module, random_seed: int, scaling_factor=1
+    ):
+        scalar = scaling_factor * self.args.zero_order_eps   
+        torch.manual_seed(random_seed)
+        for name, param in self.named_parameters_to_optim:
+            if param.data.ndim >= 2:
+                if name not in self.v:
+                    v = torch.randn(param.data.size(1), self.args.rozo_rank, device=param.data.device, dtype=param.data.dtype)
+                    u = torch.randn(param.data.size(0), self.args.rozo_rank, device=param.data.device, dtype=param.data.dtype)
+                    self.v[name] = v
+                    self.u[name] = u
+
+                delta_A = torch.randn_like(self.v[name])
+                delta_B = torch.randn_like(self.u[name])
+                tangent = self.u[name] @ delta_A.t() + delta_B @ self.v[name].t()
+
+                param.data = param.data + scalar * tangent
+                del delta_A, delta_B, tangent
+            else:
+                z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                param.data = param.data + scalar * z 
+                del z
+        return model
+
     def get_num_samples(self):
         if self.args.zero_order_sample_scheduler is None:
             noise_sample_time = 1
@@ -575,8 +601,9 @@ class Trainer(LinearHeadTrainer):
         model.zero_grad()
         metrics = None
 
-        #set up LOZO parameters:
+        #set up LOZO/ROZO parameters:
         self.v = {}
+        self.u = {}
         
         # set up dp parameters:
         if self.args.dpzero:
@@ -651,6 +678,14 @@ class Trainer(LinearHeadTrainer):
                             self.named_parameters_to_optim.append((name, param))
                             total_params += 1
                     # print(f"Total number of parameters to optimize: {total_params}")
+                    if self.args.mezo_lora or self.args.rozo:
+                        # remove embedding layers and lm_head layers
+                        self.named_parameters_to_optim = [
+                            (name, param) for name, param in self.named_parameters_to_optim
+                            if not any(
+                                layer_name in name for layer_name in ["embeddings", "lm_head"]
+                            )
+                        ]
 
                     grads = []
                     # Use fixed seed for random projections if specified
@@ -675,6 +710,13 @@ class Trainer(LinearHeadTrainer):
                                 model = self.lozo_efficient_perturb_parameters(
                                     model, random_seed, scaling_factor=-2)
                                 loss2 = self.zo_forward(model, inputs)
+                            elif self.args.rozo:
+                                model = self.rozo_efficient_perturb_parameters(
+                                model, random_seed)
+                                loss1 = self.zo_forward(model, inputs)
+                                model = self.rozo_efficient_perturb_parameters(
+                                    model, random_seed, scaling_factor=-2)
+                                loss2 = self.zo_forward(model, inputs)
                             else:
                                 model = self.efficient_perturb_parameters(
                                     model, random_seed)
@@ -690,6 +732,8 @@ class Trainer(LinearHeadTrainer):
                         
                         if self.args.lozo:
                             model = self.lozo_efficient_perturb_parameters(model, random_seed)
+                        elif self.args.rozo:
+                            model = self.rozo_efficient_perturb_parameters(model, random_seed)
                         else:
                             model = self.efficient_perturb_parameters(model, random_seed)
                     # Stack 
@@ -730,6 +774,22 @@ class Trainer(LinearHeadTrainer):
                                     u = torch.randn(param.data.size(0), self.args.lozo_rank, device=param.data.device, dtype=param.data.dtype)
                                     param.data = param.data - scalar * (u @ v.t())
                                     del u
+                                else:
+                                    z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                                    param.data = param.data - scalar * z
+                                    del z
+                        elif self.args.rozo:
+                            for name, param in self.named_parameters_to_optim:
+                                if param.data.ndim >= 2:
+                                    v = self.v[name]
+                                    u = self.u[name]
+                                    delta_A = torch.randn_like(v)
+                                    delta_B = torch.randn_like(u)
+                                    tangent = self.u[name] @ delta_A.t() + delta_B @ self.v[name].t()
+                                    self.v[name] = self.v[name] - scalar * delta_A
+                                    self.u[name] = self.u[name] - scalar * delta_B
+                                    param.data = param.data - scalar * tangent
+                                    del delta_A, delta_B, tangent
                                 else:
                                     z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
                                     param.data = param.data - scalar * z
