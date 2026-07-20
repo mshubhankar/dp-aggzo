@@ -283,6 +283,54 @@ class Trainer(LinearHeadTrainer):
             del z
         return model
 
+    @torch.no_grad()
+    def rozo_retract(self):
+        """Retract every LoRA adapter onto the balanced rank-r manifold.
+
+        With thin QR factorizations B = Q_B R_B and A^T = Q_A R_A and the small SVD
+        U S V^T = R_B R_A^T, the new factors are B <- Q_B U sqrt(S) and
+        A <- sqrt(S) V^T Q_A^T. The product B A is preserved exactly, and afterwards
+        B^T B = A A^T = S, which keeps the tangent-space parameterization balanced
+        (neither factor's scale can drift and distort the perturbation geometry).
+
+        Momentum buffers, if present, are re-expressed in the new factor coordinates
+        (parallel transport). Because the retraction fixes the point B A, the tangent
+        space itself is unchanged and the transport is exact: the tangent vector
+        T = B m_A + m_B A is decomposed against the new factors as
+        m_B' = T A'^T S^{-1} and m_A' = S^{-1} B'^T (T - m_B' A'), computed without
+        ever materializing the (out x in) matrix T.
+        """
+        for mod_name, module in self.rozo_lora_modules:
+            dtype = module.lora_B.data.dtype
+            Bf = module.lora_B.data.float()  # (out, r)
+            Af = module.lora_A.data.float()  # (r, in)
+            QB, RB = torch.linalg.qr(Bf)
+            QA, RA = torch.linalg.qr(Af.t())
+            U, S, Vh = torch.linalg.svd(RB @ RA.t())
+            sqrtS = S.clamp_min(0).sqrt()
+            B_new = (QB @ U) * sqrtS.unsqueeze(0)
+            A_new = (sqrtS.unsqueeze(1) * Vh) @ QA.t()
+
+            if self.args.rozo_momentum > 0:
+                a_key = f"{mod_name}.lora_A"
+                b_key = f"{mod_name}.lora_B"
+                mA = self.rozo_momentum_buffers[a_key].float()
+                mB = self.rozo_momentum_buffers[b_key].float()
+                # Pseudo-inverse of S: directions with vanished singular values have
+                # left the manifold, so their momentum components are dropped.
+                Sinv = torch.where(S > S.max() * 1e-12, 1.0 / S, torch.zeros_like(S))
+                mB_new = (Bf @ (mA @ A_new.t()) + mB @ (Af @ A_new.t())) * Sinv.unsqueeze(0)
+                mA_new = Sinv.unsqueeze(1) * (
+                    (B_new.t() @ Bf) @ mA
+                    + (B_new.t() @ mB) @ Af
+                    - (B_new.t() @ mB_new) @ A_new
+                )
+                self.rozo_momentum_buffers[a_key].copy_(mA_new.to(dtype))
+                self.rozo_momentum_buffers[b_key].copy_(mB_new.to(dtype))
+
+            module.lora_B.data.copy_(B_new.to(dtype))
+            module.lora_A.data.copy_(A_new.to(dtype))
+
     def perturb_parameters(
         self, model: nn.Module, random_vector=None, scaling_factor=1
     ):
@@ -553,6 +601,22 @@ class Trainer(LinearHeadTrainer):
         model.zero_grad()
         metrics = None
 
+        # RoZO: register LoRA adapter modules and (optionally) factored momentum buffers.
+        # Names are taken from the possibly-wrapped model so they match named_parameters().
+        if getattr(self.args, "rozo", False):
+            from src.lora import Linear as LoRALinear
+            self.rozo_lora_modules = []
+            self.rozo_momentum_buffers = {}
+            for mod_name, module in model.named_modules():
+                if isinstance(module, LoRALinear):
+                    self.rozo_lora_modules.append((mod_name, module))
+                    if self.args.rozo_momentum > 0:
+                        self.rozo_momentum_buffers[f"{mod_name}.lora_A"] = torch.zeros_like(module.lora_A.data)
+                        self.rozo_momentum_buffers[f"{mod_name}.lora_B"] = torch.zeros_like(module.lora_B.data)
+            assert len(self.rozo_lora_modules) > 0, "RoZO enabled but the model contains no LoRA modules"
+            logger.info(f"RoZO: optimizing {len(self.rozo_lora_modules)} LoRA modules "
+                        f"(retract_interval={self.args.rozo_retract_interval}, momentum={self.args.rozo_momentum})")
+
         # set up dp parameters:
         if self.args.dpzero:
             if self.args.dp_epsilon > 0:
@@ -623,6 +687,11 @@ class Trainer(LinearHeadTrainer):
                     self.named_parameters_to_optim = []
                     for name, param in model.named_parameters():
                         if self.should_optim(name, param):
+                            # Under RoZO the manifold is spanned by the LoRA factors; by
+                            # default the remaining trainables (lm_head etc.) are left out,
+                            # matching the MeZO-LoRA convention.
+                            if getattr(self.args, "rozo", False) and self.args.rozo_lora_only and "lora_" not in name:
+                                continue
                             self.named_parameters_to_optim.append((name, param))
                             total_params += 1
                     # print(f"Total number of parameters to optimize: {total_params}")
@@ -682,15 +751,52 @@ class Trainer(LinearHeadTrainer):
                         noisy_mean_grad = clipped_grads.sum(dim=1) / stacked_grads.shape[1]
                     
                     # update_start_time = time.time()
-                    for j in range(self.args.n):
-                        random_seed = all_random_seeds[j]
-                        scalar = self.args.learning_rate * noisy_mean_grad[j]
-                        torch.manual_seed(random_seed)
+                    if getattr(self.args, "rozo", False) and self.args.rozo_momentum > 0:
+                        # RoZO-M: accumulate this step's aggregated direction in factor
+                        # coordinates, blend it into the (transported) momentum, then step.
+                        # Momentum acts on the noised scalars only, so DP is preserved by
+                        # post-processing. Non-LoRA trainables (hybrid mode) get a plain
+                        # update to avoid full-size momentum buffers.
+                        step_grad = {
+                            name: torch.zeros_like(param.data)
+                            for name, param in self.named_parameters_to_optim
+                            if name in self.rozo_momentum_buffers
+                        }
+                        for j in range(self.args.n):
+                            random_seed = all_random_seeds[j]
+                            coeff = noisy_mean_grad[j]
+                            torch.manual_seed(random_seed)
+                            for name, param in self.named_parameters_to_optim:
+                                z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                                if name in step_grad:
+                                    step_grad[name] += coeff * z
+                                else:
+                                    param.data = param.data - self.args.learning_rate * coeff * z
+                                del z
+                        gamma = self.args.rozo_momentum
                         for name, param in self.named_parameters_to_optim:
-                            z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
-                            param.data = param.data - scalar * z
-                            del z
-                    
+                            if name in step_grad:
+                                buf = self.rozo_momentum_buffers[name]
+                                buf.mul_(gamma).add_(step_grad[name], alpha=1.0 - gamma)
+                                param.data = param.data - self.args.learning_rate * buf
+                        del step_grad
+                    else:
+                        for j in range(self.args.n):
+                            random_seed = all_random_seeds[j]
+                            scalar = self.args.learning_rate * noisy_mean_grad[j]
+                            torch.manual_seed(random_seed)
+                            for name, param in self.named_parameters_to_optim:
+                                z = torch.normal(mean=0,std=1,size=param.data.size(),device=param.data.device,dtype=param.data.dtype)
+                                param.data = param.data - scalar * z
+                                del z
+
+                    if (
+                        getattr(self.args, "rozo", False)
+                        and self.args.rozo_retract_interval > 0
+                        and (self.state.global_step + 1) % self.args.rozo_retract_interval == 0
+                    ):
+                        self.rozo_retract()
+
                     del clipped_grads
                     del noisy_mean_grad
                     torch.cuda.empty_cache()

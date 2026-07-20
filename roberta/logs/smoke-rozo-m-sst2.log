@@ -1,0 +1,238 @@
+Grid search tag: seed42-lr1e-4-eps1e-3-wd0-step2-evalstep100-r8-ri1-mom0.9
+Tag: k16-roberta-large-dprozo-SST-2-rozo-
+07/20/2026 14:27:44:WARNING:Process rank: -1, device: cpu, n_gpu: 0, distributed training: False, 16-bits training: False
+07/20/2026 14:27:44:INFO:Training/evaluation parameters DynamicTrainingArguments(
+_n_gpu=0,
+adafactor=False,
+adam_beta1=0.9,
+adam_beta2=0.999,
+adam_epsilon=1e-08,
+adjust_for_init=False,
+array_id=-1,
+auto_find_batch_size=False,
+bf16=False,
+bf16_full_eval=False,
+binary_classification=False,
+data_seed=None,
+dataloader_drop_last=False,
+dataloader_num_workers=0,
+dataloader_pin_memory=True,
+ddp_bucket_cap_mb=None,
+ddp_find_unused_parameters=None,
+ddp_timeout=1800,
+debug=[],
+deepspeed=None,
+disable_tqdm=False,
+do_eval=True,
+do_predict=False,
+do_train=True,
+dp_delta=1e-05,
+dp_epsilon=6.0,
+dp_sample_rate=0.25,
+dpzero=True,
+dpzero_clip_threshold=15.0,
+efficient_zero_order=True,
+efficient_zero_order_fp16=False,
+eval_accumulation_steps=None,
+eval_delay=0,
+eval_steps=100,
+evaluate_during_training=False,
+evaluation_strategy=no,
+exclude_embeddings=False,
+exclude_first_layers=-1,
+exclude_head=False,
+f0_scaling=1.0,
+fix_layers=0,
+fp16=False,
+fp16_backend=auto,
+fp16_full_eval=False,
+fp16_opt_level=O1,
+from_linearhead=False,
+fsdp=[],
+fsdp_config={'fsdp_min_num_params': 0, 'xla': False, 'xla_fsdp_grad_ckpt': False},
+fsdp_min_num_params=0,
+fsdp_transformer_layer_cls_to_wrap=None,
+full_determinism=False,
+gradient_accumulation_steps=1,
+gradient_checkpointing=False,
+greater_is_better=None,
+group_by_length=False,
+half_precision_backend=auto,
+head_tuning=False,
+hf_inference_model=False,
+hub_model_id=None,
+hub_private_repo=False,
+hub_strategy=every_save,
+hub_token=<HUB_TOKEN>,
+ignore_data_skip=False,
+include_inputs_for_metrics=False,
+jit_mode_eval=False,
+kernel_formula=sgd,
+kernel_gamma=1.0,
+kernel_regularization=0.0,
+kernel_solver=logistic,
+label_names=None,
+label_smoothing_factor=0.0,
+layer_wise_optim=False,
+learning_rate=0.0001,
+length_column_name=length,
+load_best_model_at_end=False,
+load_kernels=None,
+local_rank=-1,
+log_file=log,
+log_level=passive,
+log_level_replica=warning,
+log_on_each_node=True,
+logging_dir=result/SST-2-roberta-large-prompt-standard-k16-roberta-large-dprozo-SST-2-rozo-seed42-lr1e-4-eps1e-3-wd0-step2-evalstep100-r8-ri1-mom0.9/16-42/runs/Jul20_14-27-44_omnioculars.local,
+logging_first_step=False,
+logging_nan_inf_filter=True,
+logging_steps=10,
+logging_strategy=steps,
+lp_early_stopping=False,
+lr_scheduler_type=constant,
+max_grad_norm=1.0,
+max_steps=2,
+max_zo_forward_steps=0,
+metric_for_best_model=None,
+model_id=-1,
+mp_parameters=,
+n=2,
+no_cuda=False,
+no_predict=True,
+no_train=False,
+num_train_epochs=3.0,
+only_biases=False,
+optim=adamw_hf,
+optim_args=None,
+optimize_acc=False,
+optimizer=sgd,
+optimizer_variant=,
+output_dir=result/SST-2-roberta-large-prompt-standard-k16-roberta-large-dprozo-SST-2-rozo-seed42-lr1e-4-eps1e-3-wd0-step2-evalstep100-r8-ri1-mom0.9/16-42,
+overwrite_kernels=False,
+overwrite_output_dir=True,
+past_index=-1,
+per_device_eval_batch_size=4,
+per_device_train_batch_size=8,
+prediction_loss_only=False,
+prob_as_feature=False,
+push_to_hub=False,
+push_to_hub_model_id=None,
+push_to_hub_organization=None,
+push_to_hub_token=<PUSH_TO_HUB_TOKEN>,
+random_direction_seed=100,
+random_model_init=False,
+ray_scope=last,
+remove_unused_columns=True,
+report_to=[],
+resume_from_checkpoint=None,
+rozo=True,
+rozo_init_std=0.02,
+rozo_lora_only=True,
+rozo_momentum=0.9,
+rozo_retract_interval=1,
+run_name=result/SST-2-roberta-large-prompt-standard-k16-roberta-large-dprozo-SST-2-rozo-seed42-lr1e-4-eps1e-3-wd0-step2-evalstep100-r8-ri1-mom0.9/16-42,
+sampler_seed=-1,
+save_at_last=False,
+save_logit=False,
+save_logit_dir=None,
+save_on_each_node=False,
+save_safetensors=False,
+save_steps=500,
+save_strategy=steps,
+save_total_limit=None,
+scale_lr_with_samples=False,
+seed=42,
+sharded_ddp=[],
+skip_memory_metrics=True,
+sweep=False,
+sync_embedding_layers=False,
+tf32=None,
+tie_emb=False,
+torch_compile=False,
+torch_compile_backend=None,
+torch_compile_mode=None,
+torchdynamo=None,
+tpu_metrics_debug=False,
+tpu_num_cores=None,
+trainer=standard,
+use_ipex=False,
+use_legacy_prediction_loop=False,
+use_mps_device=False,
+warmup_ratio=0.0,
+warmup_steps=0,
+weight_decay=0.0,
+xpu_backend=None,
+zero_order_clip_grad=False,
+zero_order_eps=0.001,
+zero_order_optim=True,
+zero_order_sample=1,
+zero_order_sample_scheduler=None,
+zero_order_use_trainer_optim=False,
+zo_variant=None,
+)
+07/20/2026 14:27:44:INFO:Task name: sst-2, number of labels: 2, output mode: classification
+/opt/miniconda3/envs/dprozo/lib/python3.9/site-packages/transformers/modeling_utils.py:442: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(checkpoint_file, map_location="cpu")
+07/20/2026 14:27:46:WARNING:By default for RoBERTa models the input embeddings and the output embeddings are NOT tied!!!!
+Some weights of RobertaModelForPromptFinetuning were not initialized from the model checkpoint at roberta-large and are newly initialized: ['roberta.encoder.layer.21.attention.self.query.lora_A', 'roberta.encoder.layer.18.attention.self.value.lora_B', 'roberta.encoder.layer.0.attention.self.value.lora_B', 'roberta.encoder.layer.2.attention.self.query.lora_B', 'roberta.encoder.layer.10.attention.self.query.lora_A', 'roberta.encoder.layer.10.attention.self.query.lora_B', 'roberta.encoder.layer.0.attention.self.query.lora_B', 'roberta.encoder.layer.7.attention.self.query.lora_A', 'roberta.encoder.layer.22.attention.self.query.lora_A', 'roberta.encoder.layer.0.attention.self.query.lora_A', 'classifier.weight', 'roberta.encoder.layer.4.attention.self.query.lora_B', 'roberta.encoder.layer.9.attention.self.value.lora_A', 'roberta.encoder.layer.9.attention.self.value.lora_B', 'roberta.encoder.layer.17.attention.self.query.lora_B', 'roberta.encoder.layer.12.attention.self.query.lora_A', 'roberta.encoder.layer.15.attention.self.value.lora_A', 'roberta.encoder.layer.14.attention.self.query.lora_A', 'roberta.encoder.layer.1.attention.self.query.lora_A', 'roberta.encoder.layer.21.attention.self.query.lora_B', 'roberta.encoder.layer.6.attention.self.value.lora_A', 'roberta.encoder.layer.19.attention.self.value.lora_B', 'roberta.encoder.layer.12.attention.self.value.lora_A', 'roberta.encoder.layer.13.attention.self.query.lora_B', 'roberta.encoder.layer.19.attention.self.query.lora_A', 'roberta.encoder.layer.11.attention.self.value.lora_B', 'roberta.encoder.layer.17.attention.self.value.lora_B', 'roberta.embeddings.position_ids', 'roberta.encoder.layer.6.attention.self.query.lora_A', 'roberta.encoder.layer.3.attention.self.value.lora_A', 'roberta.encoder.layer.3.attention.self.value.lora_B', 'roberta.encoder.layer.8.attention.self.query.lora_A', 'roberta.encoder.layer.19.attention.self.value.lora_A', 'roberta.encoder.layer.9.attention.self.query.lora_A', 'roberta.encoder.layer.3.attention.self.query.lora_B', 'roberta.encoder.layer.7.attention.self.query.lora_B', 'roberta.encoder.layer.13.attention.self.value.lora_B', 'roberta.encoder.layer.13.attention.self.value.lora_A', 'roberta.encoder.layer.10.attention.self.value.lora_B', 'roberta.encoder.layer.14.attention.self.value.lora_B', 'roberta.encoder.layer.11.attention.self.query.lora_A', 'roberta.encoder.layer.16.attention.self.query.lora_A', 'roberta.encoder.layer.2.attention.self.value.lora_B', 'roberta.encoder.layer.13.attention.self.query.lora_A', 'roberta.encoder.layer.3.attention.self.query.lora_A', 'roberta.encoder.layer.20.attention.self.query.lora_B', 'roberta.encoder.layer.21.attention.self.value.lora_A', 'roberta.encoder.layer.16.attention.self.value.lora_B', 'roberta.encoder.layer.15.attention.self.query.lora_A', 'roberta.encoder.layer.10.attention.self.value.lora_A', 'roberta.encoder.layer.7.attention.self.value.lora_B', 'roberta.encoder.layer.5.attention.self.value.lora_B', 'roberta.encoder.layer.0.attention.self.value.lora_A', 'roberta.encoder.layer.4.attention.self.value.lora_B', 'roberta.encoder.layer.1.attention.self.value.lora_B', 'roberta.encoder.layer.8.attention.self.value.lora_A', 'roberta.encoder.layer.1.attention.self.value.lora_A', 'roberta.encoder.layer.14.attention.self.query.lora_B', 'roberta.encoder.layer.14.attention.self.value.lora_A', 'roberta.encoder.layer.4.attention.self.query.lora_A', 'roberta.encoder.layer.15.attention.self.query.lora_B', 'roberta.encoder.layer.20.attention.self.value.lora_A', 'roberta.encoder.layer.23.attention.self.query.lora_A', 'roberta.encoder.layer.23.attention.self.value.lora_B', 'roberta.encoder.layer.23.attention.self.value.lora_A', 'roberta.encoder.layer.8.attention.self.query.lora_B', 'roberta.encoder.layer.16.attention.self.query.lora_B', 'roberta.encoder.layer.11.attention.self.query.lora_B', 'roberta.encoder.layer.6.attention.self.query.lora_B', 'roberta.encoder.layer.18.attention.self.query.lora_B', 'roberta.encoder.layer.17.attention.self.query.lora_A', 'roberta.encoder.layer.19.attention.self.query.lora_B', 'classifier.bias', 'roberta.encoder.layer.16.attention.self.value.lora_A', 'roberta.encoder.layer.12.attention.self.value.lora_B', 'roberta.encoder.layer.5.attention.self.query.lora_B', 'roberta.encoder.layer.2.attention.self.query.lora_A', 'roberta.encoder.layer.2.attention.self.value.lora_A', 'roberta.encoder.layer.17.attention.self.value.lora_A', 'roberta.encoder.layer.18.attention.self.value.lora_A', 'roberta.encoder.layer.4.attention.self.value.lora_A', 'roberta.encoder.layer.6.attention.self.value.lora_B', 'roberta.encoder.layer.22.attention.self.value.lora_A', 'roberta.encoder.layer.5.attention.self.value.lora_A', 'roberta.encoder.layer.7.attention.self.value.lora_A', 'roberta.encoder.layer.9.attention.self.query.lora_B', 'roberta.encoder.layer.15.attention.self.value.lora_B', 'roberta.encoder.layer.20.attention.self.value.lora_B', 'roberta.encoder.layer.22.attention.self.query.lora_B', 'roberta.encoder.layer.5.attention.self.query.lora_A', 'roberta.encoder.layer.21.attention.self.value.lora_B', 'roberta.encoder.layer.12.attention.self.query.lora_B', 'roberta.encoder.layer.8.attention.self.value.lora_B', 'roberta.encoder.layer.22.attention.self.value.lora_B', 'roberta.encoder.layer.1.attention.self.query.lora_B', 'roberta.encoder.layer.20.attention.self.query.lora_A', 'roberta.encoder.layer.18.attention.self.query.lora_A', 'roberta.encoder.layer.11.attention.self.value.lora_A', 'roberta.encoder.layer.23.attention.self.query.lora_B']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+07/20/2026 14:27:49:INFO:Label 0 to word Ġterrible (6587)
+07/20/2026 14:27:49:INFO:Label 1 to word Ġgreat (372)
+07/20/2026 14:27:49:INFO:Total num_sample for mode train: 1
+07/20/2026 14:27:49:INFO:Creating/loading examples from dataset file at data/k-shot-1k-test/SST-2/16-42
+07/20/2026 14:27:49:INFO:Creating features from dataset file at data/k-shot-1k-test/SST-2/16-42
+07/20/2026 14:27:49:INFO:Saving features into cached file data/k-shot-1k-test/SST-2/16-42/cached_train_RobertaTokenizerFast-roberta_128_sst-2 [took 0.001 s]
+07/20/2026 14:27:49:INFO:Label 0 to word Ġterrible (6587)
+07/20/2026 14:27:49:INFO:Label 1 to word Ġgreat (372)
+07/20/2026 14:27:49:INFO:Total num_sample for mode dev: 1
+07/20/2026 14:27:49:INFO:Creating/loading examples from dataset file at data/k-shot-1k-test/SST-2/16-42
+07/20/2026 14:27:49:INFO:Creating features from dataset file at data/k-shot-1k-test/SST-2/16-42
+07/20/2026 14:27:49:INFO:Saving features into cached file data/k-shot-1k-test/SST-2/16-42/cached_dev_RobertaTokenizerFast-roberta_128_sst-2 [took 0.000 s]
+07/20/2026 14:27:49:INFO:*** Example ***
+07/20/2026 14:27:49:INFO:guid: dev-1
+07/20/2026 14:27:49:INFO:features: OurInputFeatures(input_ids=[0, 571, 4097, 82, 22107, 1437, 85, 21, 50264, 4, 2], attention_mask=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], token_type_ids=None, label=0, mask_pos=[8], label_word_list=None, sfc_input_ids=None, sfc_attention_mask=None, sfc_mask_pos=None)
+07/20/2026 14:27:49:INFO:text: <s>gave people seizures  It was<mask>.</s>
+07/20/2026 14:27:49:INFO:RoZO: re-initialized 48 LoRA modules with N(0, 0.02)
+07/20/2026 14:27:49:INFO:Sampling with seed -1
+07/20/2026 14:27:49:INFO:Batch sampler type: <class 'opacus.utils.uniform_sampler.UniformWithReplacementSampler'>
+07/20/2026 14:27:49:INFO:Batch sampler type: <class 'opacus.utils.uniform_sampler.UniformWithReplacementSampler'>
+07/20/2026 14:27:49:INFO:Batch sampler type: <class 'opacus.utils.uniform_sampler.UniformWithReplacementSampler'>
+07/20/2026 14:27:50:INFO:***** Running training *****
+07/20/2026 14:27:50:INFO:  Num examples = 32
+07/20/2026 14:27:50:INFO:  Num Epochs = 1
+07/20/2026 14:27:50:INFO:  Total optimization steps = 2
+07/20/2026 14:27:50:INFO:RoZO: optimizing 48 LoRA modules (retract_interval=1, momentum=0.9)
+/opt/miniconda3/envs/dprozo/lib/python3.9/site-packages/opacus/accountants/analysis/rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+07/20/2026 14:27:53:INFO:{'loss': 0.6145, 'cur_step': 0, 'max_steps': 2, 'clip': 15.0, 'lr': 0.0001, 'n': 2, 'dp_epsilon': 6.0, 'sec': 3, 'min': 0.05}
+/opt/miniconda3/envs/dprozo/lib/python3.9/site-packages/transformers/trainer_pt_utils.py:411: FutureWarning: DistributedTensorGatherer is deprecated and will be removed in v5 of Transformers.
+  warnings.warn(
+Using specific sampler_seed for batch sampling: -1
+noisy expected batch size 6.750741004943848
+L2-norm clipping for grads 15.0
+Std of Gaussian to add to grad``mean'' 1.7603319883346558
+  0%|          | 0/8 [00:00<?, ?it/s] 25%|██▌       | 2/8 [00:00<00:00,  7.81it/s] 38%|███▊      | 3/8 [00:00<00:00,  6.61it/s] 50%|█████     | 4/8 [00:00<00:00,  5.81it/s] 62%|██████▎   | 5/8 [00:00<00:00,  5.28it/s] 75%|███████▌  | 6/8 [00:01<00:00,  4.86it/s] 88%|████████▊ | 7/8 [00:01<00:00,  4.69it/s]100%|██████████| 8/8 [00:01<00:00,  4.72it/s]/opt/miniconda3/envs/dprozo/lib/python3.9/site-packages/transformers/data/metrics/__init__.py:61: FutureWarning: This metric will be removed from the library soon, metrics should be handled with the 🤗 Evaluate library. You can have a look at this example script for pointers: https://github.com/huggingface/transformers/blob/main/examples/pytorch/text-classification/run_glue.py
+  warnings.warn(DEPRECATION_WARNING, FutureWarning)
+/opt/miniconda3/envs/dprozo/lib/python3.9/site-packages/transformers/data/metrics/__init__.py:31: FutureWarning: This metric will be removed from the library soon, metrics should be handled with the 🤗 Evaluate library. You can have a look at this example script for pointers: https://github.com/huggingface/transformers/blob/main/examples/pytorch/text-classification/run_glue.py
+  warnings.warn(DEPRECATION_WARNING, FutureWarning)
+07/20/2026 14:27:55:INFO:{'eval_loss': 0.4235821068286896, 'eval_acc': 0.8125}
+07/20/2026 14:27:56:INFO:{'loss': 0.4452, 'cur_step': 1, 'max_steps': 2, 'clip': 15.0, 'lr': 0.0001, 'n': 2, 'dp_epsilon': 6.0, 'sec': 6, 'min': 0.1}
+9it [00:03,  1.64it/s]                       10it [00:03,  2.01it/s]11it [00:03,  2.34it/s]12it [00:03,  2.83it/s]13it [00:03,  3.28it/s]14it [00:04,  3.62it/s]15it [00:04,  3.70it/s]16it [00:04,  3.85it/s]07/20/2026 14:27:58:INFO:{'eval_loss': 0.42350858449935913, 'eval_acc': 0.8125}
+07/20/2026 14:27:58:INFO:
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+07/20/2026 14:27:58:INFO:*** Validate ***
+17it [00:04,  3.81it/s]18it [00:05,  4.08it/s]19it [00:05,  4.40it/s]20it [00:05,  4.93it/s]21it [00:05,  5.04it/s]22it [00:05,  5.34it/s]23it [00:06,  4.80it/s]24it [00:06,  4.77it/s]07/20/2026 14:27:59:INFO:{'eval_loss': 0.42350858449935913, 'eval_acc': 0.8125}
+07/20/2026 14:27:59:INFO:***** Eval results sst-2 *****
+07/20/2026 14:27:59:INFO:  eval_loss = 0.42350858449935913
+07/20/2026 14:27:59:INFO:  eval_acc = 0.8125
+07/20/2026 14:27:59:INFO:****** Output Dir *******
+07/20/2026 14:27:59:INFO:result/SST-2-roberta-large-prompt-standard-k16-roberta-large-dprozo-SST-2-rozo-seed42-lr1e-4-eps1e-3-wd0-step2-evalstep100-r8-ri1-mom0.9/16-42
+24it [00:06,  3.84it/s]

@@ -47,6 +47,10 @@ ROBERTA_PRETRAINED_MODEL_ARCHIVE_LIST = [
 ]
 
 from transformers import BertConfig
+
+from src import lora
+
+
 class RobertaConfig(BertConfig):
     r"""
     This is the configuration class to store the configuration of a :class:`~transformers.RobertaModel` or a

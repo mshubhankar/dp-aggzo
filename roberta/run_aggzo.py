@@ -493,6 +493,28 @@ class DynamicTrainingArguments(TrainingArguments):
         metadata={"help": "Seed for the UniformWithReplacementSampler to ensure reproducible batch sampling across runs. When not set, falls back to data_seed or args.seed."}
     )
 
+    # RoZO (Riemannian zeroth-order optimization on the LoRA manifold) args
+    rozo: bool = field(
+        default=False,
+        metadata={"help": "Use RoZO: restrict ZO perturbations to the tangent space of the LoRA low-rank manifold. Requires --apply_lora."}
+    )
+    rozo_retract_interval: int = field(
+        default=50,
+        metadata={"help": "Retract the LoRA factors onto the balanced rank-r manifold (product-preserving QR+SVD) every this many steps. 0 disables retraction."}
+    )
+    rozo_momentum: float = field(
+        default=0.0,
+        metadata={"help": "Momentum coefficient gamma for RoZO-M (momentum with parallel transport). 0 disables momentum."}
+    )
+    rozo_init_std: float = field(
+        default=0.02,
+        metadata={"help": "Std of the Gaussian init for both lora_A and lora_B under RoZO. Nonzero init for both factors is required for a non-degenerate tangent space."}
+    )
+    rozo_lora_only: bool = field(
+        default=True,
+        metadata={"help": "Optimize only LoRA factors under RoZO. If False, remaining trainable parameters (e.g. lm_head) are perturbed MeZO-style alongside."}
+    )
+
 @dataclass
 class MyDataCollatorWithPadding:
     """
@@ -579,6 +601,9 @@ def main():
 
     if model_args.apply_lora:
        assert 'roberta' in model_args.model_name_or_path, 'LoRA only implemented for RoBERTa models'
+
+    if training_args.rozo:
+        assert model_args.apply_lora, 'RoZO operates on LoRA adapters; pass --apply_lora (with --lora_r and --lora_alpha)'
 
     if training_args.kernel_formula == 'asymmetric_signgd':
         assert training_args.binary_classification, 'asymmetric solver not implemented for multi-class setting, use --binary_classification'
@@ -785,6 +810,18 @@ def main():
         for name, param in model.named_parameters():
             if (name.startswith('roberta') and "lora" not in name):
                 param.requires_grad_(False)
+
+    if training_args.rozo:
+        # RoZO needs both LoRA factors nonzero: at (A, B) = (kaiming, 0) the tangent
+        # directions B dA + dB A vanish in the B-block and ZO gets no signal there.
+        from src.lora import Linear as LoRALinear
+        torch.manual_seed(training_args.seed)
+        num_rozo_modules = 0
+        for module in model.modules():
+            if isinstance(module, LoRALinear):
+                module.rozo_init_(training_args.rozo_init_std)
+                num_rozo_modules += 1
+        logger.info(f"RoZO: re-initialized {num_rozo_modules} LoRA modules with N(0, {training_args.rozo_init_std})")
 
     # Build metric
     def build_compute_metrics_fn(task_name: str) -> Callable[[EvalPrediction], Dict]:
