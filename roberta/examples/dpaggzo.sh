@@ -17,7 +17,9 @@ MODEL=${MODEL:-roberta-large}
 DPZERO_THRESHOLD=${DPZERO_THRESHOLD:-200.0}
 DPZERO_PRIVACY_EPS=${DPZERO_PRIVACY_EPS:-6.0} # -1 means non-DP, clipping threshold is then set to inf and no noise is injected
 DPZERO_PRIVACY_DELTA=${DPZERO_PRIVACY_DELTA:-1e-5}
-DP_SAMPLE_RATE=${DP_SAMPLE_RATE:-0.0416}
+DP_SAMPLE_RATE=${DP_SAMPLE_RATE:-0.062}
+LOZO=${LOZO:-False} # whether to use LOZO instead of AggZO; only implemented for RoBERTa for now
+ROZO=${ROZO:-False} # whether to use ROZO instead of AggZO; only implemented for RoBERTa for now
 # 0.0416 for MNLI for expected BS=64
 # 0.062 for SST-2 for expected BS=64
 NUM_DIRECTION=${NUM_DIRECTION:-64} # number of random directions
@@ -54,5 +56,7 @@ TYPE=prompt GRID_TAG=$GR_TAG TAG=$TAG STEPS=$STEP TASK=$TASK SEED=$SEED MODEL=$M
     --n $NUM_DIRECTION \
     --random_direction_seed $RANDOM_DIRECTION_SEED \
     --sampler_seed $SAMPLER_SEED \
+    --lozo $LOZO \
+    --rozo $ROZO \
     $@
 
